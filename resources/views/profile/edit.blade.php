@@ -6,7 +6,7 @@
 @section('content')
 @php($u = $user)
 
-<x-page-header title="My Profile" sub="Apna account · {{ $u->role->label() }}" :back="route('dashboard')" />
+<x-page-header title="My Profile" sub="Apna account · {{ $u->role->label() }}" :back="route('home')" />
 
 <section class="hero-cash mb-3" style="padding:18px 16px;border-radius:20px;background:linear-gradient(145deg,#1e3a8a 0%,var(--brand-blue) 55%,#2563eb 100%);">
     <div class="label"><i class="bi bi-person-badge"></i> {{ $u->role->label() }}</div>

@@ -24,10 +24,18 @@ class ImageService
      */
     public function storeInvoice(UploadedFile $file, string $field = 'bill_image'): string
     {
+        return $this->store($file, 'invoices/'.now()->format('Y/m'), $field);
+    }
+
+    /**
+     * Validate, compress and store an image under $directory. Returns the relative path on the private disk.
+     */
+    public function store(UploadedFile $file, string $directory, string $field = 'image'): string
+    {
         $this->validate($file, $field);
 
-        $directory = 'invoices/'.now()->format('Y/m');
         $contents = null;
+
         $extension = 'jpg';
 
         if ($this->gdAvailable()) {

@@ -3111,6 +3111,127 @@ a.list-row:hover {
     border-color: var(--brand-blue);
 }
 
+.filter-tabs.scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+}
+
+.filter-tabs.scroll a {
+    flex: 0 0 auto;
+    padding: 9px 12px;
+    white-space: nowrap;
+}
+
+.inv-thumb {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #eef3fb;
+}
+
+.inv-thumb-fallback {
+    display: grid;
+    place-items: center;
+    color: var(--brand-blue);
+    font-size: 1.15rem;
+}
+
+.inv-empty-hero {
+    background: radial-gradient(circle at 90% 0%, rgba(245,158,11,.5) 0, transparent 55%), linear-gradient(135deg, #b45309, #d97706);
+}
+
+.cost-secret input {
+    padding-right: 44px;
+}
+
+.cost-secret input.is-masked {
+    -webkit-text-security: disc;
+    text-security: disc;
+}
+
+@supports not ((-webkit-text-security: disc) or (text-security: disc)) {
+    .cost-secret input.is-masked {
+        color: transparent;
+        text-shadow: 0 0 8px #111827;
+    }
+}
+
+.cost-eye {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1.1rem;
+}
+
+.cost-secret-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 800;
+}
+
+.cost-secret-view .cost-eye {
+    position: static;
+    transform: none;
+    width: 32px;
+    height: 32px;
+}
+
+.hub-hero { margin: 4px 2px 16px; }
+.hub-kicker {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.hub-hero h1 { margin: 4px 0 6px; font-size: 1.45rem; font-weight: 800; }
+.hub-hero p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hub-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 148px;
+    padding: 16px 14px;
+    color: #fff;
+    border-radius: 20px;
+    box-shadow: var(--shadow-md);
+}
+.hub-card:hover { color: #fff; }
+.hub-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.18);
+    font-size: 1.25rem;
+}
+.hub-card strong { font-size: 1.05rem; font-weight: 800; }
+.hub-card small {
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.74rem;
+    line-height: 1.35;
+}
+.hub-canteen { background: linear-gradient(160deg, #1a56db, #1e429f); }
+.hub-bookshop { background: linear-gradient(160deg, #0f766e, #115e59); }
+.hub-gift { background: linear-gradient(160deg, #db2777, #9d174d); }
+.hub-iads { background: linear-gradient(160deg, #7c3aed, #5b21b6); }
+
 .progress-x {
     height: 10px;
     overflow: hidden;

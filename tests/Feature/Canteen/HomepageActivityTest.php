@@ -26,7 +26,7 @@ class HomepageActivityTest extends TestCase
 
         $this->assertSame(2, ActivityLog::count());
 
-        $this->actingAs($this->staff)->get('/')
+        $this->actingAs($this->staff)->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Purchase')
             ->assertSee('Samosay Supplier')
@@ -75,6 +75,6 @@ class HomepageActivityTest extends TestCase
     {
         $this->actingAs($this->staff)->post('/sales', ['sale_segment_id' => $this->segment()->id, 'amount' => '4321'])->assertRedirect();
 
-        $this->actingAs($this->staff)->get('/')->assertOk()->assertSee('4,321');
+        $this->actingAs($this->staff)->get(route('dashboard'))->assertOk()->assertSee('4,321');
     }
 }

@@ -1,0 +1,77 @@
+.filter-tabs.scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+}
+
+.filter-tabs.scroll a {
+    flex: 0 0 auto;
+    padding: 9px 12px;
+    white-space: nowrap;
+}
+
+.inv-thumb {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #eef3fb;
+}
+
+.inv-thumb-fallback {
+    display: grid;
+    place-items: center;
+    color: var(--brand-blue);
+    font-size: 1.15rem;
+}
+
+.inv-empty-hero {
+    background: radial-gradient(circle at 90% 0%, rgba(245,158,11,.5) 0, transparent 55%), linear-gradient(135deg, #b45309, #d97706);
+}
+
+.cost-secret input {
+    padding-right: 44px;
+}
+
+.cost-secret input.is-masked {
+    -webkit-text-security: disc;
+    text-security: disc;
+}
+
+@supports not ((-webkit-text-security: disc) or (text-security: disc)) {
+    .cost-secret input.is-masked {
+        color: transparent;
+        text-shadow: 0 0 8px #111827;
+    }
+}
+
+.cost-eye {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1.1rem;
+}
+
+.cost-secret-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 800;
+}
+
+.cost-secret-view .cost-eye {
+    position: static;
+    transform: none;
+    width: 32px;
+    height: 32px;
+}

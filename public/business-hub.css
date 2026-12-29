@@ -1,0 +1,252 @@
+.hub-hero {
+    margin: 4px 2px 16px;
+}
+
+.hub-kicker {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.hub-hero h1 {
+    margin: 4px 0 6px;
+    font-size: 1.45rem;
+    font-weight: 800;
+}
+
+.hub-hero p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.hub-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.hub-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 148px;
+    padding: 16px 14px;
+    color: #fff;
+    border-radius: 20px;
+    box-shadow: var(--shadow-md);
+}
+
+.hub-card:hover {
+    color: #fff;
+}
+
+.hub-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.18);
+    font-size: 1.25rem;
+}
+
+.hub-card strong {
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.hub-card small {
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.74rem;
+    line-height: 1.35;
+}
+
+.hub-canteen { background: linear-gradient(160deg, #1a56db, #1e429f); }
+.hub-bookshop { background: linear-gradient(160deg, #0f766e, #115e59); }
+.hub-gift { background: linear-gradient(160deg, #db2777, #9d174d); }
+.hub-iads { background: linear-gradient(160deg, #7c3aed, #5b21b6); }
+
+.hub-card { position: relative; }
+
+.hub-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #fff;
+    color: #9d174d;
+    font-size: 0.68rem;
+    font-weight: 800;
+}
+
+.notify-wrap {
+    position: relative;
+}
+
+.topbar-icon-btn {
+    position: relative;
+}
+
+.notify-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #f43f5e;
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 800;
+    line-height: 16px;
+    text-align: center;
+}
+
+.notify-panel {
+    position: fixed;
+    top: calc(58px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    z-index: 40;
+    width: min(420px, calc(100vw - 24px), calc(var(--shell-w, 480px) - 24px));
+    padding: 10px;
+    color: #0f172a;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+    transform: translateX(-50%);
+}
+
+.notify-panel strong {
+    display: block;
+    margin: 2px 6px 8px;
+    font-size: 0.82rem;
+}
+
+.notify-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 6px;
+    color: inherit;
+    border-radius: 10px;
+}
+
+.notify-item:hover {
+    background: #f8fafc;
+    color: inherit;
+}
+
+.notify-item b {
+    display: block;
+    font-size: 0.86rem;
+}
+
+.notify-item small {
+    display: block;
+    color: #64748b;
+    font-size: 0.72rem;
+}
+
+.notify-empty {
+    margin: 0;
+    padding: 8px 6px 4px;
+    color: #64748b;
+    font-size: 0.8rem;
+}
+
+.gift-order-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0 0 14px;
+}
+
+.gift-order-actions form {
+    margin: 0;
+}
+
+.gift-order-actions form:only-child,
+.gift-receive-form {
+    grid-column: 1 / -1;
+}
+
+.gift-receive-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: end;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid var(--line, #e2e8f0);
+    border-radius: 16px;
+}
+
+.gift-receive-form .field {
+    margin: 0;
+}
+
+.gift-receive-form .btn-xl {
+    min-width: 118px;
+}
+
+.gift-order-actions .btn-xl {
+    min-height: 48px;
+    padding: 0 10px;
+    font-size: 0.88rem;
+}
+
+.gift-pay-table {
+    padding: 12px 14px 8px;
+}
+
+.gift-pay-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.gift-pay-table th,
+.gift-pay-table td {
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--line, #e2e8f0);
+    font-size: 0.88rem;
+}
+
+.gift-pay-table thead th {
+    color: var(--muted, #64748b);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.gift-pay-table tbody th {
+    color: var(--muted, #64748b);
+    font-weight: 700;
+    text-align: left;
+}
+
+.gift-pay-table td:last-child,
+.gift-pay-table th:last-child {
+    text-align: right;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.gift-pay-table tbody tr:last-child th,
+.gift-pay-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.gift-pay-table tr.is-remaining th,
+.gift-pay-table tr.is-remaining td {
+    color: #0f172a;
+    font-weight: 800;
+}

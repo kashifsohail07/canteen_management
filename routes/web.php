@@ -2,11 +2,17 @@
 
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\BookshopHomeController;
+use App\Http\Controllers\BookshopInventoryController;
+use App\Http\Controllers\BookshopSaleController;
 use App\Http\Controllers\ClosingController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerSearchController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\GiftLabController;
+use App\Http\Controllers\HubController;
+use App\Http\Controllers\IadsController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\OwnerController;
 use App\Http\Controllers\PaymentController;
@@ -45,8 +51,11 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
-    // Dashboard + activity feed
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    // Business hub
+    Route::get('/', [HubController::class, 'index'])->name('home');
+
+    // Canteen dashboard + activity feed
+    Route::get('/canteen', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/activity', [DashboardController::class, 'activity'])->name('dashboard.activity');
     Route::get('/dashboard/activity/{activityLog}', [DashboardController::class, 'showActivity'])->name('dashboard.activity.show');
     Route::get('/activity/{activityLog}', [ActivityController::class, 'show'])->name('activity.show');
@@ -58,6 +67,35 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Customers (udhaar ledger) + autocomplete
     Route::get('/api/customers/search', CustomerSearchController::class)->name('customers.search');
     Route::resource('customers', CustomerController::class)->except(['destroy']);
+
+    // Bookshop: daily sale + inventory
+    Route::get('/bookshop', [BookshopHomeController::class, 'index'])->name('bookshop.home');
+    Route::get('/bookshop/sales/create', [BookshopSaleController::class, 'create'])->name('bookshop.sales.create');
+    Route::post('/bookshop/sales', [BookshopSaleController::class, 'store'])->name('bookshop.sales.store');
+    Route::get('/bookshop/sales/{bookshopSale}', [BookshopSaleController::class, 'show'])->name('bookshop.sales.show');
+    Route::get('/bookshop-inventory/{bookshopItem}/image', [BookshopInventoryController::class, 'image'])->name('bookshop-inventory.image');
+    Route::resource('bookshop-inventory', BookshopInventoryController::class)
+        ->parameters(['bookshop-inventory' => 'bookshopItem'])
+        ->except(['destroy']);
+
+    // My Gift Lab orders
+    Route::get('/gift-lab', [GiftLabController::class, 'home'])->name('gift-lab.home');
+    Route::get('/gift-lab/orders', [GiftLabController::class, 'index'])->name('gift-lab.index');
+    Route::get('/gift-lab/orders/create', [GiftLabController::class, 'create'])->name('gift-lab.create');
+    Route::post('/gift-lab/orders', [GiftLabController::class, 'store'])->name('gift-lab.store');
+    Route::get('/gift-lab/orders/{giftLabOrder}/image', [GiftLabController::class, 'image'])->name('gift-lab.image');
+    Route::get('/gift-lab/orders/{giftLabOrder}', [GiftLabController::class, 'show'])->name('gift-lab.show');
+    Route::post('/gift-lab/orders/{giftLabOrder}/pay', [GiftLabController::class, 'pay'])->name('gift-lab.pay');
+    Route::post('/gift-lab/orders/{giftLabOrder}/deliver', [GiftLabController::class, 'deliver'])->name('gift-lab.deliver');
+
+    // IADS student fees
+    Route::get('/iads', [IadsController::class, 'home'])->name('iads.home');
+    Route::get('/iads/students', [IadsController::class, 'index'])->name('iads.index');
+    Route::get('/iads/students/create', [IadsController::class, 'create'])->name('iads.create');
+    Route::post('/iads/students', [IadsController::class, 'store'])->name('iads.store');
+    Route::get('/iads/students/{iadsStudent}', [IadsController::class, 'show'])->name('iads.show');
+    Route::post('/iads/students/{iadsStudent}/charge', [IadsController::class, 'charge'])->name('iads.charge');
+    Route::post('/iads/students/{iadsStudent}/pay', [IadsController::class, 'pay'])->name('iads.pay');
     Route::get('/customers-udhaar/create', [CustomerController::class, 'udhaarForm'])->name('customers.udhaar');
     Route::post('/customers-udhaar', [CustomerController::class, 'storeUdhaar'])->name('customers.udhaar.store');
     Route::get('/customers-payment/create', [CustomerController::class, 'paymentForm'])->name('customers.payment');
@@ -131,6 +169,8 @@ Route::middleware(['auth', 'active', 'admin'])->group(function () {
     Route::post('/customers/{customer}/adjust-balance', [CustomerController::class, 'adjustBalance'])->name('customers.adjust-balance');
     Route::post('/customers/{customer}/opening-balance', [CustomerController::class, 'setOpeningBalance'])->name('customers.opening-balance');
     Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
+
+    Route::delete('/bookshop-inventory/{bookshopItem}', [BookshopInventoryController::class, 'destroy'])->name('bookshop-inventory.destroy');
 
     Route::get('/setup/vendors', [SetupController::class, 'vendors'])->name('setup.vendors');
     Route::post('/setup/vendors', [SetupController::class, 'storeVendors'])->name('setup.vendors.store');

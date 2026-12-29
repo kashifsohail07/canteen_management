@@ -25,7 +25,7 @@ class AuthLoginTest extends TestCase
     public function test_admin_can_login_with_default_credentials(): void
     {
         $this->post('/login', ['email' => 'admin@canteen.local', 'password' => 'password'])
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($this->admin);
     }
@@ -33,7 +33,7 @@ class AuthLoginTest extends TestCase
     public function test_staff_can_login(): void
     {
         $this->post('/login', ['email' => 'staff@canteen.local', 'password' => 'password'])
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($this->staff);
     }
@@ -83,9 +83,9 @@ class AuthLoginTest extends TestCase
     {
         $this->seed(\Database\Seeders\DatabaseSeeder::class);
 
-        $this->post('/login', ['email' => 'admin@canteen.local', 'password' => 'password'])->assertRedirect(route('dashboard'));
+        $this->post('/login', ['email' => 'admin@canteen.local', 'password' => 'password'])->assertRedirect(route('home'));
         $this->post('/logout');
-        $this->post('/login', ['email' => 'staff@canteen.local', 'password' => 'password'])->assertRedirect(route('dashboard'));
+        $this->post('/login', ['email' => 'staff@canteen.local', 'password' => 'password'])->assertRedirect(route('home'));
 
         $this->assertSame(4, \App\Models\Vendor::count());
     }
