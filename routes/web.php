@@ -20,6 +20,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\RentController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RequiredItemController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SaleSegmentController;
 use App\Http\Controllers\SettingController;
@@ -133,12 +134,23 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/closing', [ClosingController::class, 'show'])->name('closing.show');
     Route::post('/closing', [ClosingController::class, 'close'])->name('closing.close');
 
+    // Required items (market shopping list)
+    Route::get('/required-items', [RequiredItemController::class, 'index'])->name('required-items.index');
+    Route::get('/required-items/create', [RequiredItemController::class, 'create'])->name('required-items.create');
+    Route::post('/required-items', [RequiredItemController::class, 'store'])->name('required-items.store');
+    Route::get('/required-items/{requiredItem}/fulfill', [RequiredItemController::class, 'fulfillForm'])->name('required-items.fulfill');
+    Route::post('/required-items/{requiredItem}/fulfill', [RequiredItemController::class, 'fulfill'])->name('required-items.fulfill.store');
+    Route::delete('/required-items/{requiredItem}', [RequiredItemController::class, 'destroy'])->name('required-items.destroy');
+
     // Reports
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/daily', [ReportController::class, 'daily'])->name('reports.daily');
+    Route::get('/reports/daily-mini', [ReportController::class, 'dailyMini'])->name('reports.daily-mini');
     Route::get('/reports/vendors', [ReportController::class, 'vendors'])->name('reports.vendors');
     Route::get('/reports/vendor/{vendor}', [ReportController::class, 'vendor'])->name('reports.vendor');
     Route::get('/reports/monthly', [ReportController::class, 'monthly'])->name('reports.monthly');
+    Route::get('/reports/monthly-summary', [ReportController::class, 'monthlySummary'])->name('reports.monthly-summary');
+    Route::get('/reports/rent-side', [ReportController::class, 'rentSide'])->name('reports.rent-side');
 
     // Private bill photos
     Route::get('/invoices/{purchase}', [InvoiceController::class, 'show'])->name('invoices.show');
@@ -184,6 +196,8 @@ Route::middleware(['auth', 'active', 'admin'])->group(function () {
 Route::middleware(['auth', 'active', 'super_user'])->group(function () {
     Route::put('/sales/{sale}', [SaleController::class, 'update'])->name('sales.update');
     Route::delete('/sales/{sale}', [SaleController::class, 'destroy'])->name('sales.destroy');
+    Route::delete('/purchases/{purchase}', [PurchaseController::class, 'destroy'])->name('purchases.destroy');
+    Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
 
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/users/create', [UserController::class, 'create'])->name('users.create');

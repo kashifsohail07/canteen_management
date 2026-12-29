@@ -36,6 +36,11 @@ class DashboardService
         $obligation = RentObligation::where('year', $date->year)->where('month', $date->month)->first()
             ?? $this->rent->ensureObligation($date->year, $date->month);
 
+        $prevMonth = $date->copy()->startOfMonth()->subMonth();
+        $previousObligation = RentObligation::where('year', $prevMonth->year)
+            ->where('month', $prevMonth->month)
+            ->first();
+
         $vendorsOwed = Money::zero();
         Vendor::where('is_active', true)->where('current_balance', '>', 0)->get(['current_balance'])
             ->each(function ($v) use (&$vendorsOwed) {
@@ -74,12 +79,15 @@ class DashboardService
                 'reserved_total' => Money::of($obligation->reserved_total),
                 'paid_total' => Money::of($obligation->paid_total),
                 'remaining' => $obligation->remainingToPay(),
+                'previous_label' => $prevMonth->format('M Y'),
+                'previous_reserved' => Money::of($previousObligation?->reserved_total ?? 0),
             ],
         ];
     }
 
     /**
      * Month-to-date sales (excl. Rent Side): total, days with sales, average per selling day.
+     * Saturday/Sunday (canteen closed) are never counted in the average.
      *
      * @return array{total: string, average: string, days_with_sales: int}
      */
@@ -88,8 +96,21 @@ class DashboardService
         $start = sprintf('%04d-%02d-01', $year, $month);
         $end = date('Y-m-t', strtotime($start));
 
-        $sessionIds = DailySession::whereBetween('business_date', [$start, $end])->pluck('id');
-        if ($sessionIds->isEmpty()) {
+        $sessions = DailySession::whereBetween('business_date', [$start, $end])
+            ->get(['id', 'business_date']);
+        if ($sessions->isEmpty()) {
+            return [
+                'total' => Money::zero(),
+                'average' => Money::zero(),
+                'days_with_sales' => 0,
+            ];
+        }
+
+        $workingSessionIds = $sessions
+            ->filter(fn (DailySession $s) => ! \App\Support\WorkingDays::isClosed($s->business_date))
+            ->pluck('id');
+
+        if ($workingSessionIds->isEmpty()) {
             return [
                 'total' => Money::zero(),
                 'average' => Money::zero(),
@@ -98,7 +119,7 @@ class DashboardService
         }
 
         $perDay = Sale::query()
-            ->whereIn('daily_session_id', $sessionIds)
+            ->whereIn('daily_session_id', $workingSessionIds)
             ->where('is_reversed', false)
             ->where('payment_method', '!=', 'rent_side')
             ->selectRaw('daily_session_id, SUM(amount) as total')
@@ -129,7 +150,7 @@ class DashboardService
     /** Today's activity feed, newest first. */
     public function activity(DailySession $session, int $perPage = 20): LengthAwarePaginator
     {
-        return ActivityLog::with('vendor')
+        $page = ActivityLog::with('vendor')
             ->where('daily_session_id', $session->id)
             // Hide sales that were deleted (reversed) or zeroed out — cash already adjusted.
             ->where(function ($q) {
@@ -147,12 +168,18 @@ class DashboardService
             ->orderByDesc('recorded_at')
             ->orderByDesc('id')
             ->paginate($perPage);
+
+        $page->setCollection(
+            \App\Support\PurchaseActivityCard::withoutFoldedPayments($page->getCollection())
+        );
+
+        return $page;
     }
 
     /**
      * Sale totals per segment for the session (all active segments, zero included).
      *
-     * @return Collection<int, array{segment_id: int, name: string, slug: string, total: string, count: int}>
+     * @return Collection<int, array{segment_id: int, name: string, slug: string, total: string, count: int, is_rent_side: bool}>
      */
     public function segmentTotals(DailySession $session): Collection
     {
@@ -177,6 +204,7 @@ class DashboardService
                     'slug' => $segment->slug,
                     'total' => $total,
                     'count' => $rows->count(),
+                    'is_rent_side' => (bool) $segment->is_rent_side,
                 ];
             });
     }

@@ -6,10 +6,12 @@ use App\Models\BookshopItem;
 use App\Models\Customer;
 use App\Models\DailySession;
 use App\Models\GiftLabOrder;
+use App\Models\RequiredItem;
 use App\Models\Vendor;
 use App\Policies\BookshopItemPolicy;
 use App\Policies\CustomerPolicy;
 use App\Policies\DailySessionPolicy;
+use App\Policies\RequiredItemPolicy;
 use App\Policies\VendorPolicy;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
@@ -39,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Customer::class, CustomerPolicy::class);
         Gate::policy(BookshopItem::class, BookshopItemPolicy::class);
         Gate::policy(DailySession::class, DailySessionPolicy::class);
+        Gate::policy(RequiredItem::class, RequiredItemPolicy::class);
 
         View::composer('layouts.app', function ($view) {
             $alerts = collect();

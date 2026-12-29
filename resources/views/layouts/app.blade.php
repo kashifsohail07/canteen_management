@@ -27,12 +27,29 @@
     } elseif ($is('iads.*')) {
         $biz = 'iads';
     }
+
+    // Keep Sale / Bill / Pay / Home on the same business day the user is viewing.
+    $navDate = $entryDate ?? request()->query('date');
+    if ((! is_string($navDate) || $navDate === '')
+        && $topDate instanceof \Illuminate\Support\Carbon
+        && ! $topDate->isToday()
+        && request()->routeIs(
+            'dashboard', 'dashboard.activity', 'sales.*', 'purchases.*', 'payments.*',
+            'closing.*', 'expenses.*', 'rent.*', 'owner.*', 'customers.payment', 'customers.udhaar', 'activity.*'
+        )) {
+        $navDate = $topDate->toDateString();
+    }
+    if (is_string($navDate) && $navDate === now()->toDateString()) {
+        $navDate = null;
+    }
+    $navQ = is_string($navDate) && $navDate !== '' ? ['date' => $navDate] : [];
+
     $brand = match ($biz) {
         'hub' => ['route' => route('home'), 'icon' => 'bi-grid-fill', 'label' => 'Business Hisab'],
         'bookshop' => ['route' => route('bookshop.home'), 'icon' => 'bi-journal-bookmark-fill', 'label' => 'Bookshop'],
         'giftlab' => ['route' => route('gift-lab.home'), 'icon' => 'bi-gift-fill', 'label' => 'My Gift Lab'],
         'iads' => ['route' => route('iads.home'), 'icon' => 'bi-mortarboard-fill', 'label' => 'IADS'],
-        default => ['route' => route('dashboard'), 'icon' => 'bi-wallet2', 'label' => 'Canteen Hisab'],
+        default => ['route' => route('dashboard', $navQ), 'icon' => 'bi-wallet2', 'label' => 'Canteen Hisab'],
     };
     $giftTodayAlerts = $giftTodayAlerts ?? collect();
     $showGiftNotify = $biz === 'giftlab';
@@ -111,24 +128,24 @@
 
     @if ($biz === 'canteen')
         <nav class="bottom-nav" aria-label="Canteen">
-            <a href="{{ route('dashboard') }}" class="nav-item {{ $is('dashboard') ? 'active' : '' }}">
+            <a href="{{ route('dashboard', $navQ) }}" class="nav-item {{ $is('dashboard') ? 'active' : '' }}">
                 <i class="bi {{ $is('dashboard') ? 'bi-house-door-fill' : 'bi-house-door' }}"></i>
                 <span>Home</span>
             </a>
-            <a href="{{ route('sales.create') }}" class="nav-item {{ $is('sales.*') ? 'active' : '' }}">
+            <a href="{{ route('sales.create', $navQ) }}" class="nav-item {{ $is('sales.*') ? 'active' : '' }}">
                 <i class="bi {{ $is('sales.*') ? 'bi-cash-stack' : 'bi-cash' }}"></i>
                 <span>Sale</span>
             </a>
-            <a href="{{ route('purchases.create') }}" class="nav-item nav-primary {{ $is('purchases.*') ? 'active' : '' }}">
+            <a href="{{ route('purchases.create', $navQ) }}" class="nav-item nav-primary {{ $is('purchases.*') ? 'active' : '' }}">
                 <span class="nav-fab"><i class="bi bi-plus-lg"></i></span>
                 <span>Bill</span>
             </a>
-            <a href="{{ route('payments.create') }}" class="nav-item {{ $is('payments.*') ? 'active' : '' }}">
+            <a href="{{ route('payments.create', $navQ) }}" class="nav-item {{ $is('payments.*') ? 'active' : '' }}">
                 <i class="bi {{ $is('payments.*') ? 'bi-send-fill' : 'bi-send' }}"></i>
                 <span>Pay</span>
             </a>
-            <button type="button" class="nav-item {{ $is('vendors.*', 'customers.*', 'rent.*', 'closing.*', 'reports.*', 'settings.*', 'setup.*', 'segments.*', 'owner.*', 'users.*', 'profile.*') ? 'active' : '' }}" @click="moreOpen = true" aria-haspopup="dialog">
-                <i class="bi {{ $is('vendors.*', 'customers.*', 'rent.*', 'closing.*', 'reports.*', 'settings.*', 'setup.*', 'segments.*', 'owner.*', 'users.*', 'profile.*') ? 'bi-grid-fill' : 'bi-grid' }}"></i>
+            <button type="button" class="nav-item {{ $is('vendors.*', 'customers.*', 'required-items.*', 'rent.*', 'closing.*', 'reports.*', 'settings.*', 'setup.*', 'segments.*', 'owner.*', 'users.*', 'profile.*') ? 'active' : '' }}" @click="moreOpen = true" aria-haspopup="dialog">
+                <i class="bi {{ $is('vendors.*', 'customers.*', 'required-items.*', 'rent.*', 'closing.*', 'reports.*', 'settings.*', 'setup.*', 'segments.*', 'owner.*', 'users.*', 'profile.*') ? 'bi-grid-fill' : 'bi-grid' }}"></i>
                 <span>More</span>
             </button>
         </nav>
@@ -242,9 +259,11 @@
         @if ($biz === 'canteen')
             <a class="sheet-link" href="{{ route('vendors.index') }}"><i class="bi bi-people-fill"></i>Vendors</a>
             <a class="sheet-link" href="{{ route('customers.index') }}"><i class="bi bi-person-badge"></i>Customers</a>
+            <a class="sheet-link" href="{{ route('required-items.index') }}"><i class="bi bi-bag-plus-fill"></i>Required Items</a>
             <a class="sheet-link" href="{{ route('owner.index') }}"><i class="bi bi-person-badge-fill"></i>Owner / Pocket</a>
-            <a class="sheet-link" href="{{ route('rent.pay') }}"><i class="bi bi-house-lock-fill"></i>Rent Pay</a>
-            <a class="sheet-link" href="{{ route('closing.show') }}"><i class="bi bi-lock-fill"></i>Din Close</a>
+            <a class="sheet-link" href="{{ route('reports.rent-side') }}"><i class="bi bi-calendar3"></i>Rent Side History</a>
+            <a class="sheet-link" href="{{ route('rent.pay', $navQ) }}"><i class="bi bi-house-lock-fill"></i>Rent Pay</a>
+            <a class="sheet-link" href="{{ route('closing.show', $navQ) }}"><i class="bi bi-lock-fill"></i>Din Close</a>
             <a class="sheet-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-bar-graph-fill"></i>Reports</a>
             @if ($user->isAdmin())
                 <a class="sheet-link" href="{{ route('segments.index') }}"><i class="bi bi-ui-checks-grid"></i>Segments</a>

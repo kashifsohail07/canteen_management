@@ -6,8 +6,9 @@
 
 @section('content')
 @php
-    $prev = $date->copy()->subDay();
-    $next = $date->copy()->addDay();
+    $prev = \App\Support\WorkingDays::previous($date);
+    $next = \App\Support\WorkingDays::next($date);
+    $canNext = $next->lte(now()->startOfDay());
     $q = $entryDate ? ['date' => $entryDate] : [];
     $closed = $session?->isClosed() ?? false;
     $blockNextDay = $session && $session->isOpen() && ! $isToday;
@@ -24,7 +25,7 @@
         <input type="date" name="date" x-ref="dayInput" value="{{ $date->toDateString() }}" max="{{ now()->toDateString() }}"
                onchange="this.form.requestSubmit()" aria-label="Pick date">
     </form>
-    @if ($isToday)
+    @if (! $canNext)
         <a class="nav-btn disabled" href="#" aria-label="Next day" aria-disabled="true" tabindex="-1">
             <i class="bi bi-chevron-right"></i>
         </a>
@@ -83,7 +84,7 @@
     </div>
 @else
     {{-- 1. Today sales snapshot (top) --}}
-    <a class="dash-sales" href="{{ route('reports.daily', ['date' => $date->toDateString()]) }}">
+    <a class="dash-sales" href="{{ route('reports.daily-mini', ['date' => $date->toDateString()]) }}">
         <div class="dash-sales-main">
             <div class="dash-sales-hero">
                 <div class="dash-big" data-sales>{{ Money::format($summary['sales_today']) }}</div>
@@ -141,9 +142,11 @@
 
     <div class="dash-tools">
         <a href="{{ route('closing.show', $q) }}"><i class="bi bi-lock"></i> Close Day</a>
+        <a href="{{ route('reports.daily-mini', $q) }}"><i class="bi bi-file-earmark-text"></i> Daily Mini</a>
         <a href="{{ route('reports.index') }}"><i class="bi bi-bar-chart"></i> Reports</a>
         <a href="{{ route('vendors.index') }}"><i class="bi bi-people"></i> Vendors</a>
         <a href="{{ route('customers.index') }}"><i class="bi bi-person-badge"></i> Customers</a>
+        <a href="{{ route('required-items.index') }}"><i class="bi bi-bag-plus"></i> Required{{ ($requiredItemsPending ?? 0) > 0 ? ' ('.$requiredItemsPending.')' : '' }}</a>
     </div>
 
     {{-- 4. Overview (secondary) --}}
@@ -158,10 +161,15 @@
             <strong data-customers>{{ Money::format($summary['customers_owed'] ?? 0) }}</strong>
             <small>{{ $customerCount }} {{ $customerCount === 1 ? 'customer' : 'customers' }}</small>
         </a>
-        <a class="dash-mini dm-rent" href="{{ route('rent.create', $q) }}">
-            <span class="dash-kicker">Rent side</span>
-            <strong data-rent>{{ Money::format($summary['rent_reserve']) }}</strong>
-            <small>Paid {{ Money::format($summary['rent']['paid_total']) }} / {{ Money::format($summary['rent']['target']) }}</small>
+        <a class="dash-mini dm-rent" href="{{ route('reports.rent-side') }}">
+            <span class="dash-kicker">Rent side · {{ $summary['month_label'] }}</span>
+            <strong data-rent>{{ Money::format($summary['rent']['reserved_total']) }}</strong>
+            <small>Last month {{ Money::format($summary['rent']['previous_reserved']) }}</small>
+        </a>
+        <a class="dash-mini dm-required" href="{{ route('required-items.index') }}">
+            <span class="dash-kicker">Required items</span>
+            <strong>{{ $requiredItemsPending ?? 0 }}</strong>
+            <small>{{ ($requiredItemsPending ?? 0) === 1 ? 'item needed' : 'items needed' }}</small>
         </a>
     </div>
 

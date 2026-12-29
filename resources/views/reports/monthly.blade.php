@@ -34,15 +34,15 @@
 </div>
 
 <div class="d-flex gap-2 mb-3 no-print">
-    <a href="{{ route('reports.monthly', $q + ['format' => 'pdf']) }}" class="btn-xl btn-sm-x btn-blue flex-fill"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
-    <a href="{{ route('reports.monthly', $q + ['format' => 'csv']) }}" class="btn-xl btn-sm-x btn-ghost flex-fill"><i class="bi bi-filetype-csv"></i> CSV</a>
+    <a href="{{ route('reports.monthly-summary', $q) }}" class="btn-xl btn-sm-x btn-blue flex-fill"><i class="bi bi-pie-chart-fill"></i> Summary</a>
+    <a href="{{ route('reports.monthly', $q + ['format' => 'pdf']) }}" class="btn-xl btn-sm-x btn-ghost flex-fill"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
 </div>
 
 <div class="stat-grid">
     <div class="stat tone-indigo">
         <div class="stat-label">Sale Wale Din</div>
         <div class="stat-value">{{ $days_with_sales ?? 0 }}</div>
-        <div class="stat-sub">{{ $days_recorded ?? 0 }} din record · {{ $month->daysInMonth }} din mahina</div>
+        <div class="stat-sub">{{ $days_recorded ?? 0 }} recorded · {{ $working_days ?? $month->daysInMonth }} working days</div>
     </div>
     <div class="stat tone-green"><div class="stat-label">Total Sale</div><div class="stat-value">{{ Money::format($totals['sales']) }}</div></div>
     <div class="stat tone-orange"><div class="stat-label">Total Maal (Bills)</div><div class="stat-value">{{ Money::format($totals['bills']) }}</div></div>

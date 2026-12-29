@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ResolvesBusinessDate;
+use App\Enums\RequiredItemStatus;
 use App\Models\ActivityLog;
 use App\Models\Customer;
+use App\Models\RequiredItem;
 use App\Models\Vendor;
 use App\Services\DailySessionService;
 use App\Services\DashboardService;
@@ -36,6 +38,15 @@ class DashboardController extends Controller
         }
 
         $date = $this->requestedDate($request);
+
+        // Clean URL if user picked Sat/Sun (snapped to previous working day).
+        $rawDate = $request->query('date');
+        if (is_string($rawDate) && $rawDate !== '' && $rawDate !== $date->toDateString()) {
+            return redirect()->route('dashboard', array_filter([
+                'date' => $date->isToday() ? null : $date->toDateString(),
+                'need_close' => $request->query('need_close'),
+            ]));
+        }
 
         // Home / "today" (or any later day) while a previous day is still open →
         // send them back to that working day with a close-first prompt.
@@ -79,6 +90,7 @@ class DashboardController extends Controller
             'topDate' => $date,
             'vendorCount' => Vendor::count(),
             'customerCount' => Customer::count(),
+            'requiredItemsPending' => RequiredItem::where('status', RequiredItemStatus::Pending)->count(),
             'needClosePopup' => $request->boolean('need_close') && ($session?->isOpen() ?? false),
         ]);
     }
