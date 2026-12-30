@@ -5,7 +5,7 @@
 @use('App\Support\Money')
 
 @section('content')
-<x-page-header title="Bookshop Inventory" sub="Books, copies, uniform, shoes, stationery" :back="route('bookshop.home')">
+<x-page-header title="Bookshop Inventory" sub="Books, copies, uniform, sweater, shoes, stationery" :back="route('bookshop.home')">
     <a href="{{ route('bookshop-inventory.create') }}" class="btn-xl btn-sm-x btn-blue"><i class="bi bi-plus-lg"></i> Add</a>
 </x-page-header>
 
@@ -49,7 +49,7 @@
         <div class="empty">
             <i class="bi bi-box-seam"></i>
             <div class="fw-bold text-dark">No inventory yet</div>
-            <div class="small text-muted mb-2">Books, copies, uniform, shoes aur stationery yahan add karo. Photo bhi laga sakte ho.</div>
+            <div class="small text-muted mb-2">Books, copies, uniform, sweater, shoes aur stationery yahan add karo. Photo bhi laga sakte ho.</div>
             <a href="{{ route('bookshop-inventory.create') }}" class="btn-xl btn-sm-x btn-blue mt-2">Add Item</a>
         </div>
     </div>
@@ -68,7 +68,7 @@
                     </div>
                     <div class="meta">
                         {{ $item->category->label() }}
-                        @if ($item->details) · {{ $item->details }}@endif
+                        @if ($item->specSummary()) · {{ $item->specSummary() }}@endif
                     </div>
                 </div>
                 <div class="val {{ $item->isOutOfStock() ? 'text-owed' : '' }}">

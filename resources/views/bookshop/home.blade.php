@@ -19,7 +19,7 @@
     </div>
 </section>
 
-<div class="dash-actions">
+<div class="dash-actions bookshop-dash">
     <a href="{{ route('bookshop.sales.create') }}" class="dash-action da-sale">
         <i class="bi bi-cash-coin"></i>
         <span>Add Sale</span>
@@ -31,6 +31,10 @@
     <a href="{{ route('bookshop-inventory.index') }}" class="dash-action da-pay">
         <i class="bi bi-box-seam"></i>
         <span>Inventory</span>
+    </a>
+    <a href="{{ route('bookshop-schools.index') }}" class="dash-action da-mall">
+        <i class="bi bi-building"></i>
+        <span>Schools</span>
     </a>
 </div>
 

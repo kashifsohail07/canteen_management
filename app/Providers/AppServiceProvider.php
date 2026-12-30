@@ -3,12 +3,14 @@
 namespace App\Providers;
 
 use App\Models\BookshopItem;
+use App\Models\BookshopSchool;
 use App\Models\Customer;
 use App\Models\DailySession;
 use App\Models\GiftLabOrder;
 use App\Models\RequiredItem;
 use App\Models\Vendor;
 use App\Policies\BookshopItemPolicy;
+use App\Policies\BookshopSchoolPolicy;
 use App\Policies\CustomerPolicy;
 use App\Policies\DailySessionPolicy;
 use App\Policies\RequiredItemPolicy;
@@ -40,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Vendor::class, VendorPolicy::class);
         Gate::policy(Customer::class, CustomerPolicy::class);
         Gate::policy(BookshopItem::class, BookshopItemPolicy::class);
+        Gate::policy(BookshopSchool::class, BookshopSchoolPolicy::class);
         Gate::policy(DailySession::class, DailySessionPolicy::class);
         Gate::policy(RequiredItem::class, RequiredItemPolicy::class);
 

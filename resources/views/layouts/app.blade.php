@@ -20,7 +20,7 @@
     $biz = 'canteen';
     if ($is('home', 'profile.*', 'users.*')) {
         $biz = 'hub';
-    } elseif ($is('bookshop.*', 'bookshop-inventory.*')) {
+    } elseif ($is('bookshop.*', 'bookshop-inventory.*', 'bookshop-schools.*')) {
         $biz = 'bookshop';
     } elseif ($is('gift-lab.*')) {
         $biz = 'giftlab';
@@ -167,8 +167,8 @@
                 <i class="bi bi-box-seam"></i>
                 <span>Inventory</span>
             </a>
-            <button type="button" class="nav-item" @click="moreOpen = true" aria-haspopup="dialog">
-                <i class="bi bi-grid"></i>
+            <button type="button" class="nav-item {{ $is('bookshop-schools.*', 'profile.*', 'users.*') ? 'active' : '' }}" @click="moreOpen = true" aria-haspopup="dialog">
+                <i class="bi {{ $is('bookshop-schools.*', 'profile.*', 'users.*') ? 'bi-grid-fill' : 'bi-grid' }}"></i>
                 <span>More</span>
             </button>
         </nav>
@@ -272,6 +272,7 @@
         @elseif ($biz === 'bookshop')
             <a class="sheet-link" href="{{ route('bookshop.sales.create') }}"><i class="bi bi-cash-coin"></i>Add Sale</a>
             <a class="sheet-link" href="{{ route('bookshop-inventory.index') }}"><i class="bi bi-box-seam-fill"></i>Inventory</a>
+            <a class="sheet-link" href="{{ route('bookshop-schools.index') }}"><i class="bi bi-building"></i>Schools</a>
         @elseif ($biz === 'giftlab')
             <a class="sheet-link" href="{{ route('gift-lab.create') }}"><i class="bi bi-plus-lg"></i>New Order</a>
             <a class="sheet-link" href="{{ route('gift-lab.index') }}"><i class="bi bi-bag-check"></i>All Orders</a>

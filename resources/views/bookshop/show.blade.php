@@ -5,7 +5,7 @@
 @use('App\Support\Money')
 
 @section('content')
-<x-page-header :title="$item->name" :sub="$item->category->label().($item->details ? ' · '.$item->details : '')" :back="route('bookshop-inventory.index')">
+<x-page-header :title="$item->name" :sub="$item->category->label().($item->specSummary() ? ' · '.$item->specSummary() : '')" :back="route('bookshop-inventory.index')">
     <a href="{{ route('bookshop-inventory.edit', $item) }}" class="back-btn" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
 </x-page-header>
 
@@ -37,7 +37,23 @@
 
 <div class="card-x">
     <div class="kv"><span>Category</span><span>{{ $item->category->label() }}</span></div>
-    @if ($item->details)
+    @if ($item->usesApparelSpecs() || $item->usesShoeSpecs())
+        @if ($item->gender)
+            <div class="kv"><span>Gender</span><span>{{ $item->gender->label() }}</span></div>
+        @endif
+        @if ($item->uniform_type)
+            <div class="kv"><span>Type</span><span>{{ $item->uniform_type->label() }}</span></div>
+        @endif
+        @if ($item->quality)
+            <div class="kv"><span>Quality</span><span>{{ $item->quality->label() }}</span></div>
+        @endif
+        @if ($item->size)
+            <div class="kv"><span>Size</span><span>{{ $item->size }}</span></div>
+        @endif
+        @if ($item->school)
+            <div class="kv"><span>School</span><span>{{ $item->school }}</span></div>
+        @endif
+    @elseif ($item->details)
         <div class="kv"><span>Details</span><span>{{ $item->details }}</span></div>
     @endif
     <div class="kv">

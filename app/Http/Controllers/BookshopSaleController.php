@@ -23,8 +23,8 @@ class BookshopSaleController extends Controller
             ->get()
             ->map(fn (BookshopItem $item) => [
                 'id' => $item->id,
-                'name' => $item->name,
-                'details' => $item->details,
+                'name' => $item->specSummary() ? $item->name.' · '.$item->specSummary() : $item->name,
+                'details' => $item->specSummary(),
                 'quantity' => $item->quantity,
                 'sale_price' => $item->sale_price !== null ? Money::of($item->sale_price) : '0.00',
                 'category' => $item->category->label(),

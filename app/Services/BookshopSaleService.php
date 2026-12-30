@@ -59,7 +59,7 @@ class BookshopSaleService
 
                 $sale->items()->create([
                     'bookshop_item_id' => $item->id,
-                    'item_name' => $item->name,
+                    'item_name' => $item->specSummary() ? $item->name.' · '.$item->specSummary() : $item->name,
                     'quantity' => $qty,
                     'rate' => $rate,
                     'line_total' => $lineTotal,

@@ -75,3 +75,7 @@
     width: 32px;
     height: 32px;
 }
+
+.dash-actions.bookshop-dash {
+    grid-template-columns: repeat(2, 1fr);
+}

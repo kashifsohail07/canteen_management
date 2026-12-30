@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BookshopHomeController;
 use App\Http\Controllers\BookshopInventoryController;
 use App\Http\Controllers\BookshopSaleController;
+use App\Http\Controllers\BookshopSchoolController;
 use App\Http\Controllers\ClosingController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerSearchController;
@@ -78,6 +79,8 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::resource('bookshop-inventory', BookshopInventoryController::class)
         ->parameters(['bookshop-inventory' => 'bookshopItem'])
         ->except(['destroy']);
+    Route::get('/bookshop-schools', [BookshopSchoolController::class, 'index'])->name('bookshop-schools.index');
+    Route::post('/bookshop-schools', [BookshopSchoolController::class, 'store'])->name('bookshop-schools.store');
 
     // My Gift Lab orders
     Route::get('/gift-lab', [GiftLabController::class, 'home'])->name('gift-lab.home');
@@ -183,6 +186,7 @@ Route::middleware(['auth', 'active', 'admin'])->group(function () {
     Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
 
     Route::delete('/bookshop-inventory/{bookshopItem}', [BookshopInventoryController::class, 'destroy'])->name('bookshop-inventory.destroy');
+    Route::delete('/bookshop-schools/{bookshopSchool}', [BookshopSchoolController::class, 'destroy'])->name('bookshop-schools.destroy');
 
     Route::get('/setup/vendors', [SetupController::class, 'vendors'])->name('setup.vendors');
     Route::post('/setup/vendors', [SetupController::class, 'storeVendors'])->name('setup.vendors.store');

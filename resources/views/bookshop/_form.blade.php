@@ -1,16 +1,28 @@
 @php
     $item = $item ?? null;
+    $schools = $schools ?? collect();
     $selectedCategory = old('category', $item?->category?->value ?? 'books');
+    $selectedGender = old('gender', $item?->gender?->value);
+    $selectedUniformType = old('uniform_type', $item?->uniform_type?->value);
+    $selectedQuality = old('quality', $item?->quality?->value);
+    $selectedSchoolId = old('bookshop_school_id', $item?->bookshop_school_id);
     $costValue = old('cost_price', $item?->cost_price);
     $costHasAmount = filled($costValue);
+    $apparelSelected = in_array($selectedCategory, ['uniform', 'sweater'], true);
+    $namedHidden = in_array($selectedCategory, ['uniform', 'sweater', 'shoes'], true);
+    $specSelected = in_array($selectedCategory, ['uniform', 'sweater', 'shoes'], true);
+    $uniformSelected = $selectedCategory === 'uniform';
+    $shoesSelected = $selectedCategory === 'shoes';
 @endphp
 
+<div x-data="{ category: @js($selectedCategory), gender: @js($selectedGender), uniformType: @js($selectedUniformType), quality: @js($selectedQuality) }">
 <div class="field">
     <span class="field-label">Category</span>
     <div class="pill-group blue">
         @foreach ($categories as $cat)
             <label class="m-0">
-                <input type="radio" name="category" value="{{ $cat->value }}" @checked($selectedCategory === $cat->value) required>
+                <input type="radio" name="category" value="{{ $cat->value }}" @checked($selectedCategory === $cat->value) required
+                       @change="category = '{{ $cat->value }}'">
                 <span class="pill"><i class="bi {{ $cat->icon() }}"></i> {{ $cat->label() }}</span>
             </label>
         @endforeach
@@ -18,20 +30,121 @@
     @error('category')<div class="field-error">{{ $message }}</div>@enderror
 </div>
 
-<div class="field">
+<div class="field" x-show="category !== 'sweater' && category !== 'uniform' && category !== 'shoes'" @if ($namedHidden) x-cloak @endif>
     <label for="name">Item name</label>
     <input type="text" id="name" name="name" class="form-control-x @error('name') is-invalid @enderror"
-           value="{{ old('name', $item?->name) }}" maxlength="120" required autofocus autocapitalize="words"
-           placeholder="e.g. English Book Class 5 / White shirt / School shoes">
+           value="{{ old('name', $namedHidden ? '' : $item?->name) }}" maxlength="120" autofocus autocapitalize="words"
+           placeholder="e.g. English Book Class 5"
+           :required="category !== 'sweater' && category !== 'uniform' && category !== 'shoes'"
+           :disabled="category === 'sweater' || category === 'uniform' || category === 'shoes'">
     @error('name')<div class="field-error">{{ $message }}</div>@enderror
 </div>
 
-<div class="field">
-    <label for="details">Size / class / details (optional)</label>
+<div class="field" x-show="category !== 'uniform' && category !== 'sweater' && category !== 'shoes'" @if ($specSelected) x-cloak @endif>
+    <label for="details">Class / details (optional)</label>
     <input type="text" id="details" name="details" class="form-control-x @error('details') is-invalid @enderror"
-           value="{{ old('details', $item?->details) }}" maxlength="120"
-           placeholder="e.g. Class 4, Size M, 100 pages">
+           value="{{ old('details', $specSelected ? '' : $item?->details) }}" maxlength="120"
+           placeholder="e.g. Class 4, 100 pages"
+           :disabled="category === 'uniform' || category === 'sweater' || category === 'shoes'">
     @error('details')<div class="field-error">{{ $message }}</div>@enderror
+</div>
+
+<div x-show="category === 'uniform' || category === 'sweater' || category === 'shoes'" @unless ($specSelected) x-cloak @endunless>
+    <div class="field">
+        <span class="field-label">Gender</span>
+        <div class="pill-group blue">
+            @foreach (\App\Enums\BookshopGender::cases() as $gender)
+                <label class="m-0">
+                    <input type="radio" name="gender" value="{{ $gender->value }}" @checked($selectedGender === $gender->value)
+                           @change="gender = '{{ $gender->value }}'; uniformType = ''"
+                           :required="category === 'uniform' || category === 'sweater' || category === 'shoes'"
+                           :disabled="category !== 'uniform' && category !== 'sweater' && category !== 'shoes'">
+                    <span class="pill">{{ $gender->label() }}</span>
+                </label>
+            @endforeach
+        </div>
+        @error('gender')<div class="field-error">{{ $message }}</div>@enderror
+    </div>
+
+    <div class="field" x-show="category === 'uniform'" @unless ($uniformSelected) x-cloak @endunless>
+        <span class="field-label">Type</span>
+        <div class="field-hint mb-2" x-show="!gender">Pehle Boys ya Girls chunein.</div>
+        <div class="pill-group blue" x-show="gender === 'boys'" x-cloak>
+            @foreach (\App\Enums\BookshopUniformType::forGender(\App\Enums\BookshopGender::Boys) as $type)
+                <label class="m-0">
+                    <input type="radio" name="uniform_type" value="{{ $type->value }}" @checked($selectedUniformType === $type->value)
+                           @change="uniformType = '{{ $type->value }}'"
+                           :required="category === 'uniform' && gender === 'boys'"
+                           :disabled="category !== 'uniform' || gender !== 'boys'">
+                    <span class="pill">{{ $type->label() }}</span>
+                </label>
+            @endforeach
+        </div>
+        <div class="pill-group blue" x-show="gender === 'girls'" x-cloak>
+            @foreach (\App\Enums\BookshopUniformType::forGender(\App\Enums\BookshopGender::Girls) as $type)
+                <label class="m-0">
+                    <input type="radio" name="uniform_type" value="{{ $type->value }}" @checked($selectedUniformType === $type->value)
+                           @change="uniformType = '{{ $type->value }}'"
+                           :required="category === 'uniform' && gender === 'girls'"
+                           :disabled="category !== 'uniform' || gender !== 'girls'">
+                    <span class="pill">{{ $type->label() }}</span>
+                </label>
+            @endforeach
+        </div>
+        @error('uniform_type')<div class="field-error">{{ $message }}</div>@enderror
+    </div>
+
+    <div class="field" x-show="category === 'shoes'" @unless ($shoesSelected) x-cloak @endunless>
+        <span class="field-label">Quality</span>
+        <div class="pill-group blue">
+            @foreach (\App\Enums\BookshopShoeQuality::cases() as $quality)
+                <label class="m-0">
+                    <input type="radio" name="quality" value="{{ $quality->value }}" @checked($selectedQuality === $quality->value)
+                           @change="quality = '{{ $quality->value }}'"
+                           :required="category === 'shoes'"
+                           :disabled="category !== 'shoes'">
+                    <span class="pill">{{ $quality->label() }}</span>
+                </label>
+            @endforeach
+        </div>
+        @error('quality')<div class="field-error">{{ $message }}</div>@enderror
+    </div>
+
+    <div class="field">
+        <label for="size">Size</label>
+        <input type="text" id="size" name="size" class="form-control-x @error('size') is-invalid @enderror"
+               value="{{ old('size', $item?->size) }}" maxlength="40" list="bookshop-size-options"
+               placeholder="e.g. 32, M, XL" autocomplete="off"
+               :required="category === 'uniform' || category === 'sweater' || category === 'shoes'"
+               :disabled="category !== 'uniform' && category !== 'sweater' && category !== 'shoes'">
+        <datalist id="bookshop-size-options">
+            @foreach (\App\Models\BookshopItem::SIZE_OPTIONS as $sizeOption)
+                <option value="{{ $sizeOption }}"></option>
+            @endforeach
+        </datalist>
+        <div class="field-hint">Uniform, sweater aur shoes ki class nahi hoti — size likhein.</div>
+        @error('size')<div class="field-error">{{ $message }}</div>@enderror
+    </div>
+
+    <div class="field" x-show="category === 'uniform' || category === 'sweater'" @unless ($apparelSelected) x-cloak @endunless>
+        <label for="bookshop_school_id">School</label>
+        @if ($schools->isEmpty())
+            <div class="field-hint mb-2">Pehle school add karein.</div>
+            <a href="{{ route('bookshop-schools.index') }}" class="btn-xl btn-sm-x btn-outline-x">Add School</a>
+        @else
+            <select id="bookshop_school_id" name="bookshop_school_id" class="form-select-x @error('bookshop_school_id') is-invalid @enderror"
+                    :required="category === 'uniform' || category === 'sweater'"
+                    :disabled="category !== 'uniform' && category !== 'sweater'">
+                <option value="">Select school</option>
+                @foreach ($schools as $school)
+                    <option value="{{ $school->id }}" @selected((string) $selectedSchoolId === (string) $school->id)>{{ $school->name }}</option>
+                @endforeach
+            </select>
+            <div class="field-hint"><a href="{{ route('bookshop-schools.index') }}">Naya school add karein</a></div>
+        @endif
+        @error('bookshop_school_id')<div class="field-error">{{ $message }}</div>@enderror
+    </div>
+</div>
 </div>
 
 <div class="field">

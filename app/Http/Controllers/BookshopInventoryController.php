@@ -6,6 +6,7 @@ use App\Enums\BookshopCategory;
 use App\Http\Requests\StoreBookshopItemRequest;
 use App\Http\Requests\UpdateBookshopItemRequest;
 use App\Models\BookshopItem;
+use App\Models\BookshopSchool;
 use App\Services\ImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,12 @@ class BookshopInventoryController extends Controller
                 $like = '%'.$escaped.'%';
                 $query->where(function ($inner) use ($like) {
                     $inner->whereRaw("name LIKE ? ESCAPE '!'", [$like])
-                        ->orWhereRaw("details LIKE ? ESCAPE '!'", [$like]);
+                        ->orWhereRaw("details LIKE ? ESCAPE '!'", [$like])
+                        ->orWhereRaw("size LIKE ? ESCAPE '!'", [$like])
+                        ->orWhereRaw("gender LIKE ? ESCAPE '!'", [$like])
+                        ->orWhereRaw("uniform_type LIKE ? ESCAPE '!'", [$like])
+                        ->orWhereRaw("quality LIKE ? ESCAPE '!'", [$like])
+                        ->orWhereRaw("school LIKE ? ESCAPE '!'", [$like]);
                 });
             })
             ->when($category !== 'all', fn ($query) => $query->where('category', $category))
@@ -68,6 +74,7 @@ class BookshopInventoryController extends Controller
 
         return view('bookshop.create', [
             'categories' => BookshopCategory::cases(),
+            'schools' => BookshopSchool::query()->where('is_active', true)->orderBy('name')->get(),
         ]);
     }
 
@@ -81,14 +88,7 @@ class BookshopInventoryController extends Controller
         }
 
         try {
-            $item = BookshopItem::create([
-                'name' => trim($data['name']),
-                'category' => $data['category'],
-                'details' => $data['details'] ?? null,
-                'quantity' => (int) $data['quantity'],
-                'cost_price' => $data['cost_price'] ?? null,
-                'sale_price' => $data['sale_price'] ?? null,
-                'notes' => $data['notes'] ?? null,
+            $item = BookshopItem::create($this->itemAttributes($data) + [
                 'image_path' => $imagePath,
                 'is_active' => true,
                 'created_by' => $request->user()?->id,
@@ -126,6 +126,7 @@ class BookshopInventoryController extends Controller
         return view('bookshop.edit', [
             'item' => $bookshopItem,
             'categories' => BookshopCategory::cases(),
+            'schools' => BookshopSchool::query()->where('is_active', true)->orderBy('name')->get(),
             'isAdmin' => (bool) request()->user()?->isAdmin(),
         ]);
     }
@@ -143,14 +144,7 @@ class BookshopInventoryController extends Controller
         }
 
         try {
-            $bookshopItem->update([
-                'name' => trim($data['name']),
-                'category' => $data['category'],
-                'details' => $data['details'] ?? null,
-                'quantity' => (int) $data['quantity'],
-                'cost_price' => $data['cost_price'] ?? null,
-                'sale_price' => $data['sale_price'] ?? null,
-                'notes' => $data['notes'] ?? null,
+            $bookshopItem->update($this->itemAttributes($data) + [
                 'image_path' => $newPath,
                 'is_active' => $request->boolean('is_active'),
             ]);
@@ -180,6 +174,26 @@ class BookshopInventoryController extends Controller
         return redirect()
             ->route('bookshop-inventory.index')
             ->with('success', "Item \"{$name}\" delete ho gaya.");
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private function itemAttributes(array $data): array
+    {
+        return [
+            'name' => trim($data['name']),
+            'category' => $data['category'],
+            'details' => $data['details'] ?? null,
+            'size' => $data['size'] ?? null,
+            'gender' => $data['gender'] ?? null,
+            'uniform_type' => $data['uniform_type'] ?? null,
+            'quality' => $data['quality'] ?? null,
+            'school' => $data['school'] ?? null,
+            'bookshop_school_id' => $data['bookshop_school_id'] ?? null,
+            'quantity' => (int) $data['quantity'],
+            'cost_price' => $data['cost_price'] ?? null,
+            'sale_price' => $data['sale_price'] ?? null,
+            'notes' => $data['notes'] ?? null,
+        ];
     }
 
     /** Stream the private item photo (login required). */
