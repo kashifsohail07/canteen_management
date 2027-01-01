@@ -6,13 +6,13 @@
 @use('App\Support\Money')
 
 @section('content')
-<x-page-header title="Add Sale" sub="Item select karein — stock auto kam hoga" :back="route('bookshop.home')" />
+<x-page-header title="Add Sale" sub="Select items. Stock updates automatically." :back="route('bookshop.home')" />
 
 @if ($catalog->isEmpty())
     <div class="card-x text-center">
         <i class="bi bi-box-seam fs-1 text-primary"></i>
         <div class="fw-bold mt-1">Stock empty</div>
-        <div class="small text-muted mb-3">Pehle inventory mein item add karein.</div>
+        <div class="small text-muted mb-3">Add inventory items before recording a sale.</div>
         <a href="{{ route('bookshop-inventory.create') }}" class="btn-xl btn-sm-x btn-blue">Add Inventory</a>
     </div>
 @else

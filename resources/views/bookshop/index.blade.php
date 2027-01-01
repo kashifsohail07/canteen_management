@@ -9,6 +9,18 @@
     <a href="{{ route('bookshop-inventory.create') }}" class="btn-xl btn-sm-x btn-blue"><i class="bi bi-plus-lg"></i> Add</a>
 </x-page-header>
 
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{{ route('bookshop-inventory.sample', array_filter(['category' => $category !== 'all' ? $category : null])) }}" class="btn-xl btn-sm-x btn-outline-x">
+        <i class="bi bi-filetype-csv"></i> Sample CSV
+    </a>
+    <a href="{{ route('bookshop-inventory.import') }}" class="btn-xl btn-sm-x btn-outline-x">
+        <i class="bi bi-upload"></i> Import CSV
+    </a>
+    <a href="{{ route('bookshop-inventory.report', array_filter(['q' => $q ?: null, 'category' => $category !== 'all' ? $category : null, 'filter' => $filter !== 'all' ? $filter : null])) }}" class="btn-xl btn-sm-x btn-blue">
+        <i class="bi bi-file-earmark-pdf"></i> PDF Report
+    </a>
+</div>
+
 <section class="owed-card" aria-label="Inventory summary">
     <div class="owed-card-icon"><i class="bi bi-box-seam-fill"></i></div>
     <div class="owed-card-body">
@@ -49,7 +61,7 @@
         <div class="empty">
             <i class="bi bi-box-seam"></i>
             <div class="fw-bold text-dark">No inventory yet</div>
-            <div class="small text-muted mb-2">Books, copies, uniform, sweater, shoes aur stationery yahan add karo. Photo bhi laga sakte ho.</div>
+            <div class="small text-muted mb-2">Add books, copies, uniform, sweater, shoes, or stationery.</div>
             <a href="{{ route('bookshop-inventory.create') }}" class="btn-xl btn-sm-x btn-blue mt-2">Add Item</a>
         </div>
     </div>
@@ -73,7 +85,7 @@
                 </div>
                 <div class="val {{ $item->isOutOfStock() ? 'text-owed' : '' }}">
                     {{ $item->quantity }}
-                    <div class="meta">{{ $item->isOutOfStock() ? 'khatam' : 'pcs' }}</div>
+                    <div class="meta">{{ $item->isOutOfStock() ? 'Out' : 'pcs' }}</div>
                     @if ($item->sale_price !== null)
                         <div class="meta">{{ Money::format($item->sale_price) }}</div>
                     @endif

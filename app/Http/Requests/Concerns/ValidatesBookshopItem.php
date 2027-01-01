@@ -5,6 +5,7 @@ namespace App\Http\Requests\Concerns;
 use App\Enums\BookshopCategory;
 use App\Enums\BookshopGender;
 use App\Enums\BookshopShoeQuality;
+use App\Enums\BookshopShoeSizeGroup;
 use App\Enums\BookshopUniformType;
 use App\Models\BookshopItem;
 use App\Models\BookshopSchool;
@@ -42,7 +43,9 @@ trait ValidatesBookshopItem
         $gender = BookshopGender::tryFrom((string) ($this->input('gender') ?? ''));
         $type = BookshopUniformType::tryFrom((string) ($this->input('uniform_type') ?? ''));
         $quality = BookshopShoeQuality::tryFrom((string) ($this->input('quality') ?? ''));
-        $school = BookshopSchool::query()->find($this->input('bookshop_school_id'));
+        $sizeGroup = BookshopShoeSizeGroup::tryFrom((string) ($this->input('size_group') ?? ''));
+        $schoolId = $this->input('bookshop_school_id');
+        $school = filled($schoolId) ? BookshopSchool::query()->find($schoolId) : null;
         $schoolName = $school?->name;
 
         if ($category?->usesApparelSpecs()) {
@@ -53,8 +56,9 @@ trait ValidatesBookshopItem
             ]);
             $merge['details'] = $parts !== [] ? implode(' · ', $parts) : null;
             $merge['school'] = $schoolName;
-            $merge['bookshop_school_id'] = $school?->id;
+            $merge['bookshop_school_id'] = $school?->id ?? (filled($schoolId) ? $schoolId : null);
             $merge['quality'] = null;
+            $merge['size_group'] = null;
 
             if ($category === BookshopCategory::Sweater) {
                 $merge['name'] = BookshopItem::sweaterName();
@@ -67,18 +71,20 @@ trait ValidatesBookshopItem
             }
         } elseif ($category?->usesShoeSpecs()) {
             $parts = array_filter([
-                filled($size) ? 'Size '.$size : null,
+                filled($size) ? trim(($sizeGroup?->label() ? $sizeGroup->label().' ' : '').'Size '.$size) : null,
                 $gender?->label(),
                 $quality?->label(),
             ]);
             $merge['details'] = $parts !== [] ? implode(' · ', $parts) : null;
             $merge['name'] = BookshopItem::shoesName();
             $merge['quality'] = $quality?->value;
+            $merge['size_group'] = $sizeGroup?->value;
             $merge['uniform_type'] = null;
             $merge['school'] = null;
             $merge['bookshop_school_id'] = null;
         } else {
             $merge['size'] = null;
+            $merge['size_group'] = null;
             $merge['gender'] = null;
             $merge['uniform_type'] = null;
             $merge['quality'] = null;
@@ -97,22 +103,36 @@ trait ValidatesBookshopItem
         $category = BookshopCategory::tryFrom((string) $this->input('category'));
         $apparel = $category?->usesApparelSpecs() ?? false;
         $shoes = $category?->usesShoeSpecs() ?? false;
-        $sweater = $category === BookshopCategory::Sweater;
         $uniform = $category === BookshopCategory::Uniform;
         $hidesName = $category?->hidesName() ?? false;
         $needsGender = $category?->usesGender() ?? false;
         $needsSize = $category?->usesSize() ?? false;
+        $needsClass = $category?->usesClass() ?? false;
         $gender = BookshopGender::tryFrom((string) ($this->input('gender') ?? ''));
         $allowedTypes = array_map(
             fn (BookshopUniformType $type) => $type->value,
             BookshopUniformType::forGender($gender),
         );
+        $allowedSizes = $shoes
+            ? BookshopItem::shoeSizes((string) $this->input('size_group'))
+            : BookshopItem::numberedSizes();
 
         return [
             'name' => [$hidesName ? 'nullable' : 'required', 'string', 'max:120'],
             'category' => ['required', Rule::enum(BookshopCategory::class)],
-            'details' => ['nullable', 'string', 'max:120'],
-            'size' => [$needsSize ? 'required' : 'nullable', 'string', 'max:40'],
+            'details' => array_values(array_filter([
+                $needsClass ? 'required' : 'nullable',
+                'string',
+                'max:120',
+                $needsClass ? Rule::in(BookshopItem::bookClasses()) : null,
+            ])),
+            'size' => array_values(array_filter([
+                $needsSize ? 'required' : 'nullable',
+                'string',
+                'max:40',
+                $needsSize ? Rule::in($allowedSizes) : null,
+            ])),
+            'size_group' => [$shoes ? 'required' : 'nullable', Rule::enum(BookshopShoeSizeGroup::class)],
             'gender' => [$needsGender ? 'required' : 'nullable', Rule::enum(BookshopGender::class)],
             'uniform_type' => array_values(array_filter([
                 $uniform ? 'required' : 'nullable',
@@ -133,21 +153,32 @@ trait ValidatesBookshopItem
     /** @return array<string, string> */
     protected function bookshopItemMessages(): array
     {
+        $category = BookshopCategory::tryFrom((string) $this->input('category'));
+        $sized = $category?->usesSize() ?? false;
+        $shoes = $category?->usesShoeSpecs() ?? false;
+
         return [
-            'name.required' => 'Item ka naam likhein.',
-            'category.required' => 'Category chunein: books, copies, uniform, sweater, shoes ya stationery.',
-            'size.required' => 'Size likhein.',
-            'gender.required' => 'Boys ya Girls chunein.',
-            'uniform_type.required' => 'Uniform type chunein.',
-            'uniform_type.enum' => 'Is gender ke liye sahi uniform type chunein.',
-            'uniform_type.in' => 'Is gender ke liye sahi uniform type chunein.',
-            'quality.required' => 'Normal ya High Quality chunein.',
-            'bookshop_school_id.required' => 'School chunein.',
-            'bookshop_school_id.exists' => 'Pehle Schools mein yeh school add karein.',
-            'quantity.required' => 'Kitni quantity hai, woh likhein.',
-            'quantity.integer' => 'Quantity poora number honi chahiye.',
-            'image.image' => 'Sirf photo (JPG, PNG, WebP) upload karein.',
-            'image.max' => 'Photo 10 MB se choti honi chahiye.',
+            'name.required' => 'Enter the item name.',
+            'category.required' => 'Select a category.',
+            'details.required' => 'Select a class.',
+            'details.in' => 'Select a valid class.',
+            'size.required' => $sized ? 'Select a size.' : 'Enter the size.',
+            'size.in' => $shoes
+                ? 'Select a valid size for Kids or Adult.'
+                : 'Select an even size from 16 to 50.',
+            'size_group.required' => 'Select Kids or Adult.',
+            'size_group.enum' => 'Select Kids or Adult.',
+            'gender.required' => 'Select Boys or Girls.',
+            'uniform_type.required' => 'Select a uniform type.',
+            'uniform_type.enum' => 'Select a valid uniform type for this gender.',
+            'uniform_type.in' => 'Select a valid uniform type for this gender.',
+            'quality.required' => 'Select Normal or High Quality.',
+            'bookshop_school_id.required' => 'Select a school.',
+            'bookshop_school_id.exists' => 'Add this school first.',
+            'quantity.required' => 'Enter the quantity.',
+            'quantity.integer' => 'Quantity must be a whole number.',
+            'image.image' => 'Upload a JPG, PNG, or WebP photo.',
+            'image.max' => 'Photo must be smaller than 10 MB.',
         ];
     }
 }

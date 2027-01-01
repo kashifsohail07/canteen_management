@@ -4,7 +4,7 @@
 @section('main_class', 'has-savebar')
 
 @section('content')
-<x-page-header title="Schools" sub="Uniform aur sweater ke schools" :back="route('bookshop.home')" />
+<x-page-header title="Schools" sub="Schools for uniform and sweater stock" :back="route('bookshop.home')" />
 
 <form method="POST" action="{{ route('bookshop-schools.store') }}"
       x-data="{ submitting: false }"
@@ -29,7 +29,7 @@
         <div class="empty">
             <i class="bi bi-building"></i>
             <div class="fw-bold text-dark">No schools yet</div>
-            <div class="small text-muted">Pehle school add karein, phir sweater ya uniform stock mein school select hoga.</div>
+            <div class="small text-muted">Add a school before creating uniform or sweater stock.</div>
         </div>
     </div>
 @else
@@ -42,7 +42,7 @@
                 </div>
                 @if ($isAdmin)
                     <form method="POST" action="{{ route('bookshop-schools.destroy', $school) }}"
-                          onsubmit="return confirm('{{ addslashes($school->name) }} delete karein?')">
+                          onsubmit="return confirm('Delete {{ addslashes($school->name) }}?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn-xl btn-sm-x btn-ghost" style="min-height:36px;padding:0 12px;color:var(--pay-red)" aria-label="Delete">

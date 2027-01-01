@@ -42,7 +42,7 @@ class BookshopSaleController extends Controller
 
         return redirect()
             ->route('bookshop.home')
-            ->with('success', 'Sale save: '.Money::format($sale->total_amount).' · stock update ho gaya.');
+            ->with('success', 'Sale saved: '.Money::format($sale->total_amount).'. Stock updated.');
     }
 
     public function show(BookshopSale $bookshopSale): View

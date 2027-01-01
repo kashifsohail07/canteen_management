@@ -76,6 +76,12 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/bookshop/sales', [BookshopSaleController::class, 'store'])->name('bookshop.sales.store');
     Route::get('/bookshop/sales/{bookshopSale}', [BookshopSaleController::class, 'show'])->name('bookshop.sales.show');
     Route::get('/bookshop-inventory/{bookshopItem}/image', [BookshopInventoryController::class, 'image'])->name('bookshop-inventory.image');
+    Route::get('/api/bookshop/sweater-stock', [BookshopInventoryController::class, 'sweaterStock'])->name('bookshop-inventory.sweater-stock');
+    Route::get('/api/bookshop/item-stock', [BookshopInventoryController::class, 'itemStock'])->name('bookshop-inventory.item-stock');
+    Route::get('/bookshop-inventory/sample.csv', [BookshopInventoryController::class, 'sample'])->name('bookshop-inventory.sample');
+    Route::get('/bookshop-inventory/import', [BookshopInventoryController::class, 'importForm'])->name('bookshop-inventory.import');
+    Route::post('/bookshop-inventory/import', [BookshopInventoryController::class, 'import'])->name('bookshop-inventory.import.store');
+    Route::get('/bookshop-inventory/report.pdf', [BookshopInventoryController::class, 'report'])->name('bookshop-inventory.report');
     Route::resource('bookshop-inventory', BookshopInventoryController::class)
         ->parameters(['bookshop-inventory' => 'bookshopItem'])
         ->except(['destroy']);

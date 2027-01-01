@@ -60,4 +60,9 @@ enum BookshopCategory: string
     {
         return $this === self::Uniform || $this === self::Sweater || $this === self::Shoes;
     }
+
+    public function usesClass(): bool
+    {
+        return $this === self::Books;
+    }
 }

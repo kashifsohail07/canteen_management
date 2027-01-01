@@ -30,8 +30,8 @@ class StoreBookshopSchoolRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'School ka naam likhein.',
-            'name.unique' => 'Yeh school pehle se add hai.',
+            'name.required' => 'Enter the school name.',
+            'name.unique' => 'This school is already added.',
         ];
     }
 }

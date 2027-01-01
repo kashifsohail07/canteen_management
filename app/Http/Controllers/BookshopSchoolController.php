@@ -29,7 +29,7 @@ class BookshopSchoolController extends Controller
 
         return redirect()
             ->route('bookshop-schools.index')
-            ->with('success', "School add: {$school->name}");
+            ->with('success', "School added: {$school->name}");
     }
 
     public function destroy(BookshopSchool $bookshopSchool): RedirectResponse
@@ -41,6 +41,6 @@ class BookshopSchoolController extends Controller
 
         return redirect()
             ->route('bookshop-schools.index')
-            ->with('success', "School \"{$name}\" delete ho gaya.");
+            ->with('success', "School \"{$name}\" deleted.");
     }
 }

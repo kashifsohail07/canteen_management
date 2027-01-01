@@ -5,10 +5,10 @@
 @use('App\Support\Money')
 
 @section('content')
-<x-page-header title="Bookshop" sub="Daily sale aur inventory" :back="route('home')" />
+<x-page-header title="Bookshop" sub="Daily sales and inventory" :back="route('home')" />
 
 <section class="hero-cash">
-    <div class="label"><i class="bi bi-cash-coin"></i> Aaj ki sale</div>
+    <div class="label"><i class="bi bi-cash-coin"></i> Today's sales</div>
     <div class="amount">{{ Money::format($todayTotal) }}</div>
     <div class="meta">
         <span class="hero-pill">{{ $sales->count() }} {{ $sales->count() === 1 ? 'sale' : 'sales' }}</span>
@@ -39,7 +39,7 @@
 </div>
 
 <div class="section-title">
-    <span>Aaj ki sales</span>
+    <span>Today's sales</span>
     <small>{{ $itemCount }} items</small>
 </div>
 
@@ -47,8 +47,8 @@
     <div class="act-list">
         <div class="empty">
             <i class="bi bi-bag"></i>
-            <div class="fw-bold text-dark">Aaj koi sale nahi</div>
-            <div class="small">Sale add karte hi stock se quantity kam ho jayegi.</div>
+            <div class="fw-bold text-dark">No sales today</div>
+            <div class="small">Saving a sale reduces stock automatically.</div>
         </div>
     </div>
 @else
